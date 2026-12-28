@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.27.1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 
-FROM rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466 AS base
+FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS base
 
 # better-sqlite3 is the only native module, and it has no prebuilt binary for
 # 32-bit ARM, where compiling it under QEMU takes about half an hour. Its
@@ -52,7 +52,7 @@ COPY --from=sqlite /out/ /app/node_modules/better-sqlite3/build/Release/
 # Runs on the build platform; it only downloads and verifies the binary.
 # The checksums are pinned here rather than read from the release, so a
 # replaced release asset fails the build. update-shoutrrr.yml updates them.
-FROM --platform=$BUILDPLATFORM rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466 AS shoutrrr
+FROM --platform=$BUILDPLATFORM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS shoutrrr
 
 ARG SHOUTRRR_VERSION="0.27.0"
 ARG SHOUTRRR_SHA256_AMD64="5a72e9969909c29df59e0c6636c960b1adc9fa13e4d6ec14abfdd795fd99c4b1"
