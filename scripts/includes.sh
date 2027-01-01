@@ -660,7 +660,9 @@ function init_actual_env(){
 
     get_env ACTUAL_BUDGET_PASSWORD
     ACTUAL_BUDGET_PASSWORD="${ACTUAL_BUDGET_PASSWORD:-""}"
-    color yellow "ACTUAL_BUDGET_PASSWORD: *****"
+    if [[ -n "${ACTUAL_BUDGET_PASSWORD}" ]]; then
+        color yellow "ACTUAL_BUDGET_PASSWORD: *****"
+    fi
 
     # instead of the password, for servers with OpenID login; falls back to
     # the Actual CLI's own variable, which older releases passed on as is
@@ -675,6 +677,12 @@ function init_actual_env(){
     if [[ -n "${ACTUAL_BUDGET_API_KEY}" ]]; then
         ACTUAL_BUDGET_SESSION_TOKEN="${ACTUAL_BUDGET_API_KEY}"
         color yellow "ACTUAL_BUDGET_API_KEY: *****"
+    fi
+
+    # holds the API key too, when there is one
+    if [[ -z "${ACTUAL_BUDGET_PASSWORD}" && -z "${ACTUAL_BUDGET_SESSION_TOKEN}" ]]; then
+        color red "Set ACTUAL_BUDGET_API_KEY or ACTUAL_BUDGET_PASSWORD (or ACTUAL_BUDGET_SESSION_TOKEN, for OpenID login)"
+        exit 1
     fi
 
     get_env ACTUAL_BUDGET_SYNC_ID
