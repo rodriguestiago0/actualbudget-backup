@@ -113,6 +113,29 @@ ENV
     [[ "$output" == *"ACTUAL_BUDGET_URL is not set"* ]]
 }
 
+@test "an API key is used instead of a session token" {
+    # its ((i++)) returns 1, which bats takes as a failure
+    init_actual_sync_list() { :; }
+    ACTUAL_BUDGET_URL="https://actual.example.com"
+    ACTUAL_BUDGET_SYNC_ID="id"
+    ACTUAL_BUDGET_SESSION_TOKEN="token"
+    init_actual_env
+    [[ "${ACTUAL_BUDGET_SESSION_TOKEN}" == "token" ]]
+
+    ACTUAL_BUDGET_API_KEY="actual_key"
+    init_actual_env
+    [[ "${ACTUAL_BUDGET_SESSION_TOKEN}" == "actual_key" ]]
+}
+
+@test "init_actual_env fails without an API key, password or session token" {
+    unset ACTUAL_BUDGET_API_KEY ACTUAL_BUDGET_PASSWORD ACTUAL_BUDGET_SESSION_TOKEN ACTUAL_SESSION_TOKEN
+    export ACTUAL_BUDGET_URL="https://actual.example.com"
+    export ACTUAL_BUDGET_SYNC_ID="id"
+    run init_actual_env
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *"Set ACTUAL_BUDGET_API_KEY or ACTUAL_BUDGET_PASSWORD"* ]]
+}
+
 @test "get_env fails when the _FILE secret is missing" {
     unset TEST_MISSING
     export TEST_MISSING_FILE="${BATS_TEST_TMPDIR}/does_not_exist"
@@ -188,7 +211,7 @@ ENV
 }
 
 @test "init_env sets HEALTHCHECK_MAX_HOURS from CRON" {
-    export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id"
+    export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id" ACTUAL_BUDGET_PASSWORD="password"
     result=$(init_env > /dev/null; echo "${HEALTHCHECK_MAX_HOURS}")
     [[ "$result" == "26" ]]
     result=$(CRON="0 0 * * 0" init_env > /dev/null; echo "${HEALTHCHECK_MAX_HOURS}")
@@ -198,7 +221,7 @@ ENV
 }
 
 @test "file names have the time by default, the old variables keep the date" {
-    export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id"
+    export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id" ACTUAL_BUDGET_PASSWORD="password"
     result=$(init_env > /dev/null; echo "${BACKUP_FILE_DATE_FORMAT}")
     [[ "$result" == "%Y%m%d_%H%M%S" ]]
     result=$(BACKUP_FILE_DATE_SUFFIX="-x" init_env > /dev/null; echo "${BACKUP_FILE_DATE_FORMAT}")
@@ -265,7 +288,7 @@ ENV
     cron_runs_daily "0 15 0-23 * * * *" hourly
     ! cron_runs_daily "@daily" hourly
     ! cron_runs_daily "0 */2 * * *" hourly
-    result=$(export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id" CRON="5 * * * *"; init_env > /dev/null; echo "${HEALTHCHECK_MAX_HOURS}")
+    result=$(export ACTUAL_BUDGET_URL="https://actual" ACTUAL_BUDGET_SYNC_ID="id" ACTUAL_BUDGET_PASSWORD="password" CRON="5 * * * *"; init_env > /dev/null; echo "${HEALTHCHECK_MAX_HOURS}")
     [[ "$result" == "3" ]]
 }
 
@@ -332,7 +355,7 @@ STUB
 function run_stubbed_backup() {
     # exec, so a backgrounded call's PID is backup.sh itself
     exec env HOME="${BATS_TEST_TMPDIR}" PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" STUB_DIR="${BATS_TEST_TMPDIR}" \
-        ACTUAL_BUDGET_URL="http://actual" ACTUAL_BUDGET_SYNC_ID="id" RCLONE_REMOTE_NAME="e2e" \
+        ACTUAL_BUDGET_URL="http://actual" ACTUAL_BUDGET_SYNC_ID="id" ACTUAL_BUDGET_PASSWORD="password" RCLONE_REMOTE_NAME="e2e" \
         bash "$BATS_TEST_DIRNAME/../scripts/backup.sh"
 }
 
