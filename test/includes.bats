@@ -113,6 +113,20 @@ ENV
     [[ "$output" == *"ACTUAL_BUDGET_URL is not set"* ]]
 }
 
+@test "an API key is used instead of a session token" {
+    # its ((i++)) returns 1, which bats takes as a failure
+    init_actual_sync_list() { :; }
+    ACTUAL_BUDGET_URL="https://actual.example.com"
+    ACTUAL_BUDGET_SYNC_ID="id"
+    ACTUAL_BUDGET_SESSION_TOKEN="token"
+    init_actual_env
+    [[ "${ACTUAL_BUDGET_SESSION_TOKEN}" == "token" ]]
+
+    ACTUAL_BUDGET_API_KEY="actual_key"
+    init_actual_env
+    [[ "${ACTUAL_BUDGET_SESSION_TOKEN}" == "actual_key" ]]
+}
+
 @test "get_env fails when the _FILE secret is missing" {
     unset TEST_MISSING
     export TEST_MISSING_FILE="${BATS_TEST_TMPDIR}/does_not_exist"

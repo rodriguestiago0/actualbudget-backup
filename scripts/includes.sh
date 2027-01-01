@@ -554,7 +554,7 @@ function unexport_secrets() {
 
     for VAR in $(compgen -e)
     do
-        if [[ "${VAR}" =~ ^(DOTENV_.*|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SESSION_TOKEN|ACTUAL_SESSION_TOKEN|ACTUAL_BUDGET_E2E_PASSWORD.*|ZIP_PASSWORD|NOTIFICATION_URLS|PING_URL.*)$ ]]; then
+        if [[ "${VAR}" =~ ^(DOTENV_.*|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_API_KEY|ACTUAL_BUDGET_SESSION_TOKEN|ACTUAL_SESSION_TOKEN|ACTUAL_BUDGET_E2E_PASSWORD.*|ZIP_PASSWORD|NOTIFICATION_URLS|PING_URL.*)$ ]]; then
             # shellcheck disable=SC2163 # un-exports the variable named in VAR
             export -n "${VAR}"
         fi
@@ -668,6 +668,13 @@ function init_actual_env(){
     ACTUAL_BUDGET_SESSION_TOKEN="${ACTUAL_BUDGET_SESSION_TOKEN:-"${ACTUAL_SESSION_TOKEN:-}"}"
     if [[ -n "${ACTUAL_BUDGET_SESSION_TOKEN}" ]]; then
         color yellow "ACTUAL_BUDGET_SESSION_TOKEN: *****"
+    fi
+
+    # the Actual CLI takes an API key where a session token goes
+    get_env ACTUAL_BUDGET_API_KEY
+    if [[ -n "${ACTUAL_BUDGET_API_KEY}" ]]; then
+        ACTUAL_BUDGET_SESSION_TOKEN="${ACTUAL_BUDGET_API_KEY}"
+        color yellow "ACTUAL_BUDGET_API_KEY: *****"
     fi
 
     get_env ACTUAL_BUDGET_SYNC_ID

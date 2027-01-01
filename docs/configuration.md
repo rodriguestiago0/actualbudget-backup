@@ -5,8 +5,9 @@ All settings are environment variables. Only the first three are required, and t
 | Variable | Default | Description |
 | --- | --- | --- |
 | [`ACTUAL_BUDGET_URL`](#actual-server) | | **Required.** Address of the Actual server |
-| [`ACTUAL_BUDGET_PASSWORD`](#actual-server) | | **Required**, unless `ACTUAL_BUDGET_SESSION_TOKEN` is set. Actual server password |
+| [`ACTUAL_BUDGET_PASSWORD`](#actual-server) | | **Required**, unless `ACTUAL_BUDGET_API_KEY` or `ACTUAL_BUDGET_SESSION_TOKEN` is set. Actual server password |
 | [`ACTUAL_BUDGET_SYNC_ID`](#actual-server) | | **Required.** Sync ID of the budget |
+| [`ACTUAL_BUDGET_API_KEY`](#actual-server) | | API key instead of the password, for Actual 26.12 or later |
 | [`ACTUAL_BUDGET_SESSION_TOKEN`](#actual-server) | | Session token instead of the password, for servers with OpenID login |
 | [`ACTUAL_BUDGET_E2E_PASSWORD`](#actual-server) | | Encryption password, for an end-to-end encrypted budget |
 | [`RCLONE_REMOTE_NAME`](#destination) | `ActualBudgetBackup` | rclone remote to upload to |
@@ -35,7 +36,9 @@ Several budgets and destinations use numbered variables, see [several budgets](m
 
 **`ACTUAL_BUDGET_PASSWORD`**: the password you log in to Actual with.
 
-**`ACTUAL_BUDGET_SESSION_TOKEN`**: for a server that uses OpenID login and has no password, a session token for the [Actual CLI](https://actualbudget.org/docs/api/cli/) instead. When both are set, the token is used. `ACTUAL_SESSION_TOKEN`, the CLI's own name, works too.
+**`ACTUAL_BUDGET_API_KEY`**: an API key instead of the password. It can be revoked on its own and only gives access to the budgets you choose. In Actual 26.12 or later, create one under **Settings → General → Security → API keys**, with access to every budget you back up. When the password or a session token is also set, the API key is used.
+
+**`ACTUAL_BUDGET_SESSION_TOKEN`**: for a server that uses OpenID login and has no password, a session token for the [Actual CLI](https://actualbudget.org/docs/api/cli/) instead. When the password is also set, the token is used. `ACTUAL_SESSION_TOKEN`, the CLI's own name, works too.
 
 **`ACTUAL_BUDGET_SYNC_ID`**: the budget to back up. In Actual, open **Settings**, click **Show advanced settings**, and copy the **Sync ID**.
 
